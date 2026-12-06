@@ -1,6 +1,14 @@
+FASTP_FILTER_OPTIONS = (
+    "--qualified_quality_phred {phred} --length_required {minlen}".format(
+        phred=config["quality-criteria"]["min-PHRED"],
+        minlen=config["quality-criteria"]["min-length-reads"],
+    )
+)
+
+
 rule fastp:
     input:
-        sample=get_fastqs,
+        sample=get_paired_fastqs,
     output:
         trimmed=temp(
             [
@@ -12,15 +20,26 @@ rule fastp:
         json=temp("results/{date}/qc/fastp/{sample}.fastp.json"),
     params:
         adapters=get_adapters,
-        extra="--qualified_quality_phred {phred} --length_required {minlen}".format(
-            phred=(config["quality-criteria"]["min-PHRED"]),
-            minlen=(config["quality-criteria"]["min-length-reads"]),
-        ),
+        extra=FASTP_FILTER_OPTIONS,
     log:
         "logs/{date}/qc/fastp/{sample}.log",
     threads: 2
     wrapper:
         "v9.8.0/bio/fastp"
+
+
+use rule fastp as fastp_ont with:
+    input:
+        sample=get_ont_fastq,
+    output:
+        trimmed=temp(["results/{date}/qc/fastp-ont/{sample}.fastq.gz"]),
+        html=temp("results/{date}/qc/fastp-ont/{sample}.html"),
+        json=temp("results/{date}/qc/fastp-ont/{sample}.fastp.json"),
+    params:
+        adapters=config.get("ont-adapter-seqs", ""),
+        extra=FASTP_FILTER_OPTIONS,
+    log:
+        "logs/{date}/qc/fastp-ont/{sample}.log",
 
 
 rule fastqc:
@@ -40,13 +59,8 @@ rule fastqc:
 
 rule multiqc:
     input:
-        expand(
-            [
-                "results/{{date}}/qc/fastqc/{sample}_fastqc.zip",
-                "results/{{date}}/qc/fastp/{sample}.fastp.json",
-            ],
-            sample=get_samples(),
-        ),
+        expand("results/{{date}}/qc/fastqc/{sample}_fastqc.zip", sample=get_samples()),
+        get_fastp_reports,
     output:
         report(
             "results/{date}/report/qc/multiqc.html",
@@ -55,11 +69,7 @@ rule multiqc:
         #labels={"": "3. MultiQC report"}
         "results/{date}/report/qc/multiqc_data.zip",
     params:
-        extra=(
-            "--zip-data-dir "
-            "--config config/multiqc_config.yaml "
-            "--title 'Quality control for MiSeq run from {date}'"
-        ),
+        extra=get_multiqc_options,
         use_input_files_only=True,
     log:
         "logs/{date}/qc/multiqc.log",

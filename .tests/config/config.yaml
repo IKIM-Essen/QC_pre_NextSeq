@@ -16,25 +16,17 @@ sample-sheet:
   # path to the fastq files of the samples for the sample sheet
   data-path: "/path/to/Miseq/runfolder/"
 
-data-handling:
-  # path to store input fastq data within the workflow
-  data: "data/"
-  # path to store databases and reference genomes used within the workflow
-  resources: "resources/"
+resources: "resources/"
 
 human-ref:
-  use-local: False
-  # path to a locally stored human reference genome
-  local-path: "/groups/ds/databases_refGenomes/refGenomes/latest/human/GCA_000001405.29_GRCh38.p14_genomic.fna.gz"
-  # if use-local = False the reference genome is downloaded via the following link
-  download-path: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/refseq_identifiers/GRCh38_latest_genomic.fna.gz"
+  use-local: True
+  local-path: "data/reference/reference.fa"
 
-kraken-db:
-  use-local: False
-  # path to a locally stored kraken2 database
-  local-path: "/groups/ds/databases_refGenomes/databases/latest/kraken2/standard-8/k2_standard_08gb_20231009.tar.gz"
-  # if use-local = False the kraken2 database is downloaded via the following link
-  download-path: "https://genome-idx.s3.amazonaws.com/kraken/k2_standard_08gb_20231009.tar.gz"
+kaiju-db:
+  use-shared: True
+  fmi-file: "data/reference/index.fmi"
+  nodes-dmp: "data/reference/nodes.dmp"
+  names-dmp: "data/reference/names.dmp"
 
 quality-criteria:
   # minimal length of acceptable reads

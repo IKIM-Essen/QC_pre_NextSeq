@@ -1,3 +1,4 @@
-sample_name,fq1,fq2
-test1,data/test1_R1.fastq.gz,data/test1_R2.fastq.gz
-test2,data/test2_R1.fastq.gz,data/test2_R2.fastq.gz
+sample_name,fq1,fq2,technology
+test1,data/test1_R1.fastq.gz,data/test1_R2.fastq.gz,
+test2,data/test2_R1.fastq.gz,data/test2_R2.fastq.gz,
+test-ont,data/test-ont.fastq.gz,,ont

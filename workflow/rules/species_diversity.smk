@@ -29,6 +29,10 @@ rule kaiju:
         nodes=get_kaiju_nodes_file(),
         names=get_kaiju_names_file(),
         fastqs=get_trimmed_fastqs,
+    params:
+        mate=lambda wildcards, input: (
+            ["-j", input.fastqs[1]] if len(input.fastqs) == 2 else []
+        ),
     output:
         kout=temp("results/{date}/diversity/kaiju_outfiles/{sample}.out"),
     threads: 60
@@ -40,7 +44,7 @@ rule kaiju:
         "../envs/kaiju_based.yaml"
     shell:
         "kaiju -t {input.nodes} -f {input.fmi} "
-        "-i {input.fastqs[0]} -j {input.fastqs[1]} "
+        "-i {input.fastqs[0]:q} {params.mate:q} "
         "-z {threads} -o {output.kout} > {log} 2>&1"
 
 

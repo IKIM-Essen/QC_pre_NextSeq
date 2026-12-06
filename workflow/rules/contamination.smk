@@ -29,7 +29,11 @@ rule minimap2_bam_sorted:
     group:
         "refGenome_depended"
     params:
-        extra="-x map-pb",
+        extra=lambda wildcards: (
+            "-x map-ont"
+            if len(get_read_inputs(wildcards.sample)) == 1
+            else "-x map-pb"
+        ),
         sorting="coordinate",
         sort_extra="",
     threads: 12

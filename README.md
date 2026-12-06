@@ -3,7 +3,7 @@
 [![Snakemake](https://img.shields.io/badge/snakemake-≥9.0-brightgreen.svg)](https://snakemake.github.io)
 [![GitHub actions status](https://github.com/IKIM-Essen/QC_pre_NextSeq/workflows/Tests/badge.svg?branch=main)](https://github.com/IKIM-Essen/QC_pre_NextSeq/actions?query=branch%3Amain+workflow%3ATests)
 
-A Snakemake workflow for quick quality control of Illumina MiSeq paired end data before sequencing on high throughput sequencing device (e.g. NextSeq).
+A Snakemake workflow for quick quality control of Illumina MiSeq paired-end reads before high-throughput sequencing, with support for manually listed single-end Oxford Nanopore (ONT) reads.
 
 ## Usage
 
@@ -68,7 +68,13 @@ For each sample, a new line in `config/pep/samples.csv` with the following conte
 - **sample_name**: name or identifier of sample
 - **fq1**: path to read 1 in gzip FASTQ format
 - **fq2**: path to read 2 in gzip FASTQ format
+- **technology** (optional): `illumina` (the default) or `ont`
 
+For an ONT sample, put the input in `fq1`, leave `fq2` empty and set
+`technology` to `ont`. Use a manually maintained sample sheet with
+`sample-sheet.auto-creation: false` for ONT or mixed runs. The Illumina
+adapter setting applies to Illumina only. Optionally set `ont-adapter-seqs`
+to pass explicit fastp adapter arguments for ONT samples.
 
 ### Step 4: Run workflow
 
